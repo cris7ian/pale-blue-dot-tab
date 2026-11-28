@@ -57,7 +57,7 @@ The browser tests cover the shipped web layout and the Chrome new-tab override. 
 
 ### Safari extension
 
-The Xcode project in `safari/` wraps `extension/` in a Mac app named Pale Blue Dot. Each build copies `extension/` into the app, so build the extension first. With Xcode installed, build an unsigned copy for your own Mac:
+The Xcode project in `safari/` wraps `extension/` in a Mac app named Pale Blue Dot, for Safari 16.5 or later on macOS 12 or later. Each build copies `extension/` into the app, so build the extension first. With Xcode installed, build an unsigned copy for your own Mac:
 
 ```sh
 xcodebuild -project "safari/Pale Blue Dot Tab.xcodeproj" -scheme "Pale Blue Dot Tab" -derivedDataPath safari/build build

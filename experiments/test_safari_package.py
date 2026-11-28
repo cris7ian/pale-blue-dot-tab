@@ -14,6 +14,39 @@ spec = importlib.util.spec_from_file_location('stage_extension', SAFARI / 'stage
 stage_extension = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(stage_extension)
 
+# Runs Safari's location refresh with Chrome's permission missing, as in Safari.
+LOCATION_CHECKS = r"""
+const assert = require('node:assert/strict');
+async function newTab(mode, state) {
+  const navigator = {
+    permissions: { query: async () => ({ state }) },
+    geolocation: {
+      getCurrentPosition: (found) => found({ coords: { latitude: 52.52, longitude: 13.4, accuracy: 20 } }),
+    },
+  };
+  globalThis.chrome = { runtime: { id: 'safari' }, permissions: { contains: async () => false } };
+  const window = {};
+  const minute = 60_000, locationVersion = 0, dialog = { open: false };
+  const locationMode = () => mode;
+  const validCoordinates = () => true;
+  const saved = [];
+  const saveDeviceHome = (next) => saved.push(next.name);
+  let home = { name: 'Saved place', lat: 1, lon: 2, gps: true };
+  const selectHome = (next) => { home = next; };
+DASHBOARD
+  await locateIfAllowed();
+  await new Promise((resolve) => setTimeout(resolve));
+  return { saved, home: home.name };
+}
+(async () => {
+  assert.deepEqual(await newTab('device', 'prompt'), { saved: [], home: 'Saved place' });
+  assert.deepEqual(await newTab('device', 'denied'), { saved: [], home: 'Saved place' });
+  assert.deepEqual(await newTab('device', 'granted'), { saved: ['Current location'], home: 'Current location' });
+  // Without the in-app opt-in, a granted permission is still not read.
+  assert.deepEqual(await newTab(null, 'granted'), { saved: [], home: 'Saved place' });
+})().catch((error) => { console.error(error); process.exit(1); });
+"""
+
 
 class SafariPackageTests(unittest.TestCase):
     def setUp(self):
@@ -32,6 +65,8 @@ class SafariPackageTests(unittest.TestCase):
             shipped = {path.name for path in (ROOT / 'extension').iterdir() if path.is_file()}
             self.assertLessEqual(shipped, {path.name for path in destination.iterdir()})
         self.assertEqual(staged['name'], 'Pale Blue Dot')
+        self.assertEqual(staged['browser_specific_settings'], {'safari': {'strict_min_version': '16.5'}})
+        self.assertNotIn('browser_specific_settings', self.manifest)
         self.assertEqual(self.manifest['name'], 'Pale Blue Dot Tab')
         self.assertEqual(staged['chrome_url_overrides'], self.manifest['chrome_url_overrides'])
         self.assertEqual(staged['content_security_policy'], self.manifest['content_security_policy'])
@@ -40,13 +75,18 @@ class SafariPackageTests(unittest.TestCase):
         for name in staged['icons'].values():
             self.assertTrue((SAFARI / 'Icons' / name).is_file(), name)
 
-    def test_only_safari_falls_back_to_the_page_location_permission(self):
+    def test_only_safari_refreshes_with_a_granted_page_location_permission(self):
         chrome = (ROOT / 'extension' / 'dashboard.js').read_text()
         safari = stage_extension.safari_location(chrome)
         self.assertNotIn('granted ||=', chrome)
         self.assertIn('granted ||=', safari)
         # The device location is still read only after the user opts in.
         self.assertIn("if (mode === 'manual' || (isExtension && mode !== 'device')) return;", safari)
+        start = safari.index('    const geolocationPermission')
+        end = safari.index('    locate.addEventListener')
+        script = LOCATION_CHECKS.replace('DASHBOARD', safari[start:end])
+        result = subprocess.run(['node', '-e', script], text=True, capture_output=True, timeout=20)
+        self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_only_safari_starts_at_the_time_zone_city(self):
         chrome = (ROOT / 'extension' / 'dashboard.js').read_text()

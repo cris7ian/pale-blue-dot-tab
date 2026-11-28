@@ -12,6 +12,8 @@ import sys
 from pathlib import Path
 
 ICON_SIZES = (48, 96, 128, 256, 512)
+# Manifest V3 needs Safari 15.4, and the dashboard's CSS nesting needs Safari 16.5.
+MIN_SAFARI = '16.5'
 ZONE_CITIES = Path(__file__).resolve().with_name('zone-cities.json')
 HOME = '    let home = readDeviceHome() || readManualHome();\n'
 CHROME_PERMISSION = """      try {
@@ -20,7 +22,8 @@ CHROME_PERMISSION = """      try {
       } catch { return; }
 """
 SAFARI_PERMISSION = """      // Safari has no geolocation extension permission and asks for location itself, so
-      // when Chrome's permission is missing, use the page's own location permission.
+      // when Chrome's permission is missing, use the page's own location permission. Refresh
+      // only when it is granted; otherwise keep the saved location rather than prompting.
       try {
         granted = isExtension && await globalThis.chrome.permissions?.contains(geolocationPermission);
       } catch { granted = false; }
@@ -34,6 +37,7 @@ def safari_manifest(manifest):
     manifest = dict(manifest)
     manifest['name'] = 'Pale Blue Dot'
     manifest['icons'] = {str(size): f'icon-{size}.png' for size in ICON_SIZES}
+    manifest['browser_specific_settings'] = {'safari': {'strict_min_version': MIN_SAFARI}}
     # Safari asks for location itself and has no geolocation extension permission.
     permissions = [name for name in manifest.get('permissions', []) if name != 'geolocation']
     if permissions:

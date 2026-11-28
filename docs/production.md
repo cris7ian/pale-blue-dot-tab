@@ -44,8 +44,8 @@ Upload the Store ZIP to the existing listing in the Developer Dashboard and subm
 
 The Safari app in `safari/` is not published yet. It is named Pale Blue Dot; the Chrome extension keeps Pale Blue Dot Tab. Each Xcode build runs `safari/stage-extension.py`, which copies `extension/` into the app and changes only that copy:
 
-- The manifest gets icons and drops Chrome's `geolocation` permission and host permissions. Safari asks for location itself when **Use my location** reads it.
-- After that opt-in, new tabs refresh the saved location with the page's own location permission, since Safari has no geolocation extension permission.
+- The manifest gets icons, requires Safari 16.5 (`strict_min_version`) for the dashboard's CSS nesting, and drops Chrome's `geolocation` permission and host permissions. Safari asks for location itself when **Use my location** reads it.
+- Safari has no geolocation extension permission, so after that opt-in, a new tab refreshes the saved location only when Safari reports the page's location permission as `granted`. A permission Safari reports as `prompt`, such as a temporary grant in a fresh tab, keeps the saved location and shows no prompt.
 - Until a place is chosen, the weather starts at the main city of the device's time zone, from `safari/zone-cities.json`. It reads only the time zone, not the device location.
 
 Keep `MARKETING_VERSION` in the Xcode project equal to the manifest `version`; the unit tests check this. To refresh the generated files, run `python3 safari/generate-zone-cities.py` for the time zones and `uv run safari/generate-icons.py --chromium /path/to/chromium` for the icons.
