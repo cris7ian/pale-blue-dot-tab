@@ -16,19 +16,23 @@ ICON_SIZES = (48, 96, 128, 256, 512)
 MIN_SAFARI = '16.5'
 ZONE_CITIES = Path(__file__).resolve().with_name('zone-cities.json')
 HOME = '    let home = readDeviceHome() || readManualHome();\n'
+CHROME_LOCATION_CONSTANTS = """    const geolocationPermission = { permissions: ['geolocation'] };
+    const isExtension = Boolean(globalThis.chrome?.runtime?.id);
+
+"""
+CHROME_LOCATION_GUARD = """      // Chrome grants the required extension permission at install. Do not
+      // read the device location until the user enables it inside Home.
+      if (mode === 'manual' || (isExtension && mode !== 'device')) return;
+"""
 CHROME_PERMISSION = """      try {
         granted = isExtension ? await globalThis.chrome.permissions?.contains(geolocationPermission) :
           (await navigator.permissions?.query({ name: 'geolocation' }))?.state === 'granted';
       } catch { return; }
 """
-SAFARI_PERMISSION = """      // Safari has no geolocation extension permission and asks for location itself, so
-      // when Chrome's permission is missing, use the page's own location permission. Refresh
-      // only when it is granted; otherwise keep the saved location rather than prompting.
+SAFARI_PERMISSION = """      // Refresh only if Safari reports access as granted. Otherwise use the
+      // saved location instead of triggering a prompt on a new tab.
       try {
-        granted = isExtension && await globalThis.chrome.permissions?.contains(geolocationPermission);
-      } catch { granted = false; }
-      try {
-        granted ||= (await navigator.permissions?.query({ name: 'geolocation' }))?.state === 'granted';
+        granted = (await navigator.permissions?.query({ name: 'geolocation' }))?.state === 'granted';
       } catch { return; }
 """
 
@@ -52,9 +56,15 @@ def safari_manifest(manifest):
 
 def safari_location(dashboard):
     """After the user opts in, refresh the saved location with Safari's own permission."""
-    if dashboard.count(CHROME_PERMISSION) != 1:
-        raise ValueError('dashboard.js: expected one location permission check')
-    return dashboard.replace(CHROME_PERMISSION, SAFARI_PERMISSION)
+    for original, replacement in (
+        (CHROME_LOCATION_CONSTANTS, ''),
+        (CHROME_LOCATION_GUARD, "      if (mode !== 'device') return;\n"),
+        (CHROME_PERMISSION, SAFARI_PERMISSION),
+    ):
+        if dashboard.count(original) != 1:
+            raise ValueError('dashboard.js: expected one match for each Chrome location block')
+        dashboard = dashboard.replace(original, replacement)
+    return dashboard
 
 
 def zone_home(dashboard):

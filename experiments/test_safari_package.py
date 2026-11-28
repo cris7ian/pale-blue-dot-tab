@@ -14,7 +14,7 @@ spec = importlib.util.spec_from_file_location('stage_extension', SAFARI / 'stage
 stage_extension = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(stage_extension)
 
-# Runs Safari's location refresh with Chrome's permission missing, as in Safari.
+# Runs Safari's location refresh without a Chrome API namespace.
 LOCATION_CHECKS = r"""
 const assert = require('node:assert/strict');
 async function newTab(mode, state) {
@@ -24,7 +24,7 @@ async function newTab(mode, state) {
       getCurrentPosition: (found) => found({ coords: { latitude: 52.52, longitude: 13.4, accuracy: 20 } }),
     },
   };
-  globalThis.chrome = { runtime: { id: 'safari' }, permissions: { contains: async () => false } };
+
   const window = {};
   const minute = 60_000, locationVersion = 0, dialog = { open: false };
   const locationMode = () => mode;
@@ -44,6 +44,7 @@ DASHBOARD
   assert.deepEqual(await newTab('device', 'granted'), { saved: ['Current location'], home: 'Current location' });
   // Without the in-app opt-in, a granted permission is still not read.
   assert.deepEqual(await newTab(null, 'granted'), { saved: [], home: 'Saved place' });
+  assert.deepEqual(await newTab('manual', 'granted'), { saved: [], home: 'Saved place' });
 })().catch((error) => { console.error(error); process.exit(1); });
 """
 
@@ -78,11 +79,7 @@ class SafariPackageTests(unittest.TestCase):
     def test_only_safari_refreshes_with_a_granted_page_location_permission(self):
         chrome = (ROOT / 'extension' / 'dashboard.js').read_text()
         safari = stage_extension.safari_location(chrome)
-        self.assertNotIn('granted ||=', chrome)
-        self.assertIn('granted ||=', safari)
-        # The device location is still read only after the user opts in.
-        self.assertIn("if (mode === 'manual' || (isExtension && mode !== 'device')) return;", safari)
-        start = safari.index('    const geolocationPermission')
+        start = safari.index('    function locateDevice')
         end = safari.index('    locate.addEventListener')
         script = LOCATION_CHECKS.replace('DASHBOARD', safari[start:end])
         result = subprocess.run(['node', '-e', script], text=True, capture_output=True, timeout=20)
