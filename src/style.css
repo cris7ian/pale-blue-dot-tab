@@ -1,4 +1,4 @@
-:root{--paper:#fafafa;--ink:#131313;--quiet:#5c5c5c;--rule:#c9c9c9;--faint:#e0e0e0;--display:'Bodoni Moda',Georgia,serif;--mono:'DM Mono',ui-monospace,monospace}
+:root{--paper:#fafafa;--ink:#131313;--quiet:#5c5c5c;--rule:#c9c9c9;--faint:#e0e0e0;--display:'Newsreader',Georgia,serif;--mono:'DM Mono',ui-monospace,monospace}
 *,*::before,*::after{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.45 var(--mono);font-variant-numeric:tabular-nums}
 button,input{font:inherit;color:inherit}button{cursor:pointer}button:disabled{cursor:default}button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
@@ -17,8 +17,6 @@ h1 em{font-weight:500;letter-spacing:-.073em}
 .atlas{min-width:0;padding:0 27px 14px 0;border-right:1px solid var(--rule);display:flex;flex-direction:column}
 .section-line{display:flex;align-items:center;justify-content:space-between;min-height:49px;gap:12px}.section-line h2{margin:0}.figure-index{color:#636363;letter-spacing:.035em}
 .map-frame{margin:auto 0;position:relative;isolation:isolate;border:1px solid var(--rule);padding:9px 8px;background:#f4f4f4}
-.world-map,.map-frame>svg{display:block;width:100%;height:auto}
-.pin{fill:#343434;stroke:var(--paper);stroke-width:.9}.pin.active{stroke:#111;fill:#fff;stroke-width:1.2}.pin circle{vector-effect:non-scaling-stroke}
 .clock-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:16px;border-top:1px solid var(--rule)}
 .clock-grid button{position:relative;display:grid;grid-template-columns:1fr auto;gap:2px;min-height:60px;border:0;border-bottom:1px solid var(--faint);border-right:1px solid var(--faint);background:transparent;text-align:left;padding:8px 9px;align-items:end}
 .clock-grid button:nth-child(4n){border-right:0}.clock-grid button:nth-last-child(-n+4){border-bottom:0}

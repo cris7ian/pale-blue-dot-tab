@@ -4,7 +4,7 @@
 
 [home.salsaparapizza.com](https://home.salsaparapizza.com/) is served by Caddy. The deployment directory is configured in the [workflow](../.github/workflows/ci.yml).
 
-**The production `public/` directory is live.** Do not build previews into it or run the legacy `build.py` in the production checkout. The current `experiments/build_globe.py` writes to `extension/` and `experiments/preview-local/` instead.
+**The production `public/` directory is live.** Do not build previews into it. `experiments/build_globe.py` writes to `extension/` and `experiments/preview-local/` instead.
 
 ## Website deployment
 

@@ -15,7 +15,7 @@ def _block(js: str, start: str, end: str, replacement: str) -> str:
 
 
 def local_weather(js: str) -> str:
-    """Transform build_globe.app() output; do not modify the flat dashboard."""
+    """Adapt the base dashboard for globe exploration."""
     js = _replace(js, "const storageKey = 'local-almanac.place.v1';", """const storageKey = 'local-almanac.manual-home.v1';
     const legacyStorageKey = 'local-almanac.place.v1';""")
     js = _block(js, '    function readPlace() {', '    function html(', HOME_STATE)

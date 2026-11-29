@@ -1,4 +1,4 @@
-/* Extension and local proposals. Production uses src/style.css only. */
+/* Dashboard variants for the website, extension, and local proposals. */
 .meridiem{font:400 .46em/1 var(--mono);letter-spacing:-.025em;white-space:nowrap;vertical-align:.13em}.clock-time{white-space:nowrap}.clock-offset{padding-bottom:1px}
 @media(791px <= width <= 1090px){.clock-offset{display:none}}@media(max-width:360px){.clock-offset{display:none}}
 :root{--globe-water:#f0f0f0;--globe-land:#bfbfbf;--globe-coast:#757575;--globe-grid:#969696;--globe-zones:#777;--globe-night:#181818;--globe-edge:#252525;--globe-pin:#171717;--globe-iss:#111;--hover:#e8e8e8}

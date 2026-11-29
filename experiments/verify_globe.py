@@ -113,6 +113,7 @@ def check(page, design):
     assert page.locator('#globe').evaluate('(el) => el.width > 150 && el.height > 150')
     assert re.search(r'\d', page.locator('#moon-percent').inner_text())
     expect(page.locator('#solar-system')).to_have_count(0)
+    expect(page.locator('#map-pins')).to_have_count(0)
     if page.locator('html').get_attribute('data-presentation') == 'center':
         expect(page.locator('#year-progress, table')).to_have_count(0)
         assert page.locator('#clocks').bounding_box()['y'] >= page.locator('#globe').bounding_box()['y'] + page.locator('#globe').bounding_box()['height']

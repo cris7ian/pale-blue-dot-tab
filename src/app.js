@@ -122,25 +122,7 @@
         button.classList.toggle('active', city === selected);
         button.setAttribute('aria-pressed', String(city === selected));
       }
-      const points = cities.includes(selected) ? cities : [...cities, place];
-      const active = selected || place;
-      const pins = [];
-      for (const point of points) {
-        const position = { cx: (point.lon + 180) * 2, cy: (85 - point.lat) * 2 };
-        const pin = svg('circle', { ...position, r: 2.6, class: 'pin', 'vector-effect': 'non-scaling-stroke' });
-        const title = svg('title', {});
-        title.textContent = point.label || point.name;
-        pin.append(title);
-        if (point === active) {
-          const ring = svg('circle', { ...position, r: 6.5, class: 'pin active',
-            'vector-effect': 'non-scaling-stroke' });
-          ring.style.fill = 'none';
-          ring.append(title.cloneNode(true));
-          pins.push(ring);
-        }
-        pins.push(pin);
-      }
-      $('map-pins').replaceChildren(...pins);
+      window.AlmanacGlobe?.setPlace(place, cities);
     }
 
     function selectPlace(next) {
