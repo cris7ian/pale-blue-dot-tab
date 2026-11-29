@@ -52,7 +52,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          target="$HOME/Developer/local-almanac/public"
+          target="$HOME/Developer/pale-blue-dot/public"
           host=home.salsaparapizza.com
           stage=$(mktemp -d "${target%/*}/.home-deploy.XXXXXXXX")
           trap 'rm -r -- "$stage"' EXIT
