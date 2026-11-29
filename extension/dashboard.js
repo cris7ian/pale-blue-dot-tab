@@ -3,6 +3,16 @@
 
   function start() {
     const $ = (id) => document.getElementById(id);
+    const { language = 'en', locale = 'en-GB', t = (message, values) =>
+      values ? message.replace(/\{(\w+)\}/g, (_, name) => values[name] ?? '') : message } = window.HomeLanguage || {};
+    const localizedTime = (date, zone) => formatter(zone, {hour: 'numeric', minute: '2-digit'}, locale).format(date);
+    const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 0, useGrouping: false });
+    const percent = new Intl.NumberFormat(locale, { style: 'percent' });
+    function placeName(place) {
+      if (!place) return '';
+      if (place.gps && place.name.startsWith('Near ')) return t('Near {city}', {city: t(place.name.slice(5))});
+      return place.label ? place.name : t(place.name);
+    }
     const svgNS = 'http://www.w3.org/2000/svg';
     const storageKey = 'local-almanac.manual-home.v1';
     const legacyStorageKey = 'local-almanac.place.v1';
@@ -45,10 +55,10 @@
     // they fade every mare in from its edge instead of drawing a coastline.
     const MOON_DEPTHS = [0.35, 0.45, 0.55, 0.65];
 
-    function formatter(zone, options) {
-      const key = JSON.stringify([zone, options]);
+    function formatter(zone, options, language = 'en-GB') {
+      const key = JSON.stringify([zone, options, language]);
       if (!formatterCache.has(key)) {
-        formatterCache.set(key, new Intl.DateTimeFormat('en-GB', { ...options, timeZone: zone }));
+        formatterCache.set(key, new Intl.DateTimeFormat(language, { ...options, timeZone: zone }));
       }
       return formatterCache.get(key);
     }
@@ -56,10 +66,10 @@
     const timeOptions = { hour: '2-digit', minute: '2-digit', hourCycle: 'h12' };
     const dateOptions = { year: 'numeric', month: '2-digit', day: '2-digit' };
     const deviceZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
-    const time = (instant, zone) => clockText(parts(instant, zone, timeOptions));
+    const time = (instant, zone) => language === 'en' ? clockText(parts(instant, zone, timeOptions)) : localizedTime(instant, zone);
     const clockText = ({hour, minute, dayPeriod}) => `${hour}:${minute} ${dayPeriod.toUpperCase()}`;
     function paintTime(node, value) {
-      const [clock, period] = value.split(' ');
+      const [clock, period] = language === 'en' ? value.split(' ') : [value];
       if (node.dataset.value === value) return;
       node.dataset.value = value;
       node.replaceChildren(document.createTextNode(clock), ...(period ? [document.createTextNode(' '), html('span', 'meridiem', period)] : []));
@@ -150,7 +160,7 @@
       button.type = 'button';
       const clockTime = html('span', 'clock-time');
       const offset = html('span', 'clock-offset');
-      button.append(html('span', 'clock-city', city.name), clockTime, offset);
+      button.append(html('span', 'clock-city', placeName(city)), clockTime, offset);
       button.addEventListener('click', () => {
         explored = city;
         renderGlobe(true);
@@ -164,10 +174,10 @@
 
     function renderHome() {
       const view = displayedPlace();
-      const label = view?.label || view?.name;
-      write($('place-name'), view?.name || 'Set location');
-      $('weather-place').setAttribute('aria-label', label ? `Change weather location: ${label}` : 'Set weather location');
-      write($('weather-condition'), label ? '' : 'Location not set');
+      const label = view?.label || placeName(view);
+      write($('place-name'), placeName(view) || t('Set location'));
+      $('weather-place').setAttribute('aria-label', label ? t('Change weather location: {city}', {city: label}) : t('Set weather location'));
+      write($('weather-condition'), label ? '' : t('Location not set'));
     }
 
     function renderGlobe(force = false) {
@@ -197,7 +207,7 @@
       sun = null;
       renderHome();
       paintSun(new Date());
-      paintTemperature('—');
+      paintTemperature(null);
       weatherIcon.replaceChildren();
       refreshWeather(true);
     }
@@ -259,23 +269,54 @@
       );
     }
 
-    function paintTemperature(value, loading = false) {
+    const temperatureUnitKey = 'home-new-tab.temperature-unit.v1';
+    const temperaturePicker = $('temperature-unit');
+    const weatherUnit = $('weather-unit');
+    let temperatureUnit = 'celsius';
+    // Keep the raw Celsius reading so unit changes need no new forecast.
+    let temperatureCelsius = null;
+
+    function paintTemperature(celsius, loading = false) {
+      temperatureCelsius = celsius;
+      const value = celsius === null ? '—' : number.format(Math.round(
+        temperatureUnit === 'fahrenheit' ? celsius * 9 / 5 + 32 : celsius,
+      ));
       const node = $('weather-temp');
       const changed = node.textContent !== value;
       write(node, value);
       node.hidden = loading;
       $('weather-loading').hidden = !loading;
-      $('weather-unit').hidden = loading;
-      if (changed && value !== '—') scanNumber(node);
+      weatherUnit.hidden = loading;
+      if (changed && celsius !== null) scanNumber(node);
     }
+
+    function setTemperatureUnit(unit) {
+      temperatureUnit = unit === 'fahrenheit' ? 'fahrenheit' : 'celsius';
+      temperaturePicker.value = temperatureUnit;
+      const fahrenheit = temperatureUnit === 'fahrenheit';
+      write(weatherUnit, fahrenheit ? '°F' : '°C');
+      weatherUnit.setAttribute('aria-label', fahrenheit ? t('degrees Fahrenheit') : t('degrees Celsius'));
+      if (temperatureCelsius !== null) paintTemperature(temperatureCelsius);
+    }
+
+    let savedTemperatureUnit;
+    try { savedTemperatureUnit = localStorage.getItem(temperatureUnitKey); } catch { /* Use Celsius. */ }
+    setTemperatureUnit(savedTemperatureUnit);
+    temperaturePicker.addEventListener('change', () => {
+      setTemperatureUnit(temperaturePicker.value);
+      try { localStorage.setItem(temperatureUnitKey, temperatureUnit); } catch { /* Keep the in-tab preference. */ }
+    });
+    window.addEventListener('storage', (event) => {
+      if (event.key === temperatureUnitKey || event.key === null) setTemperatureUnit(event.newValue);
+    });
 
     async function refreshWeather(force = false) {
       if (!displayedPlace() || (!force && (weatherRequest || Date.now() < weatherDue || document.hidden))) return;
       const controller = new AbortController();
       const target = displayedPlace();
       if ($('weather-temp').textContent === '—') {
-        paintTemperature('—', true);
-        write($('weather-condition'), 'Loading weather…');
+        paintTemperature(null, true);
+        write($('weather-condition'), t('Loading weather…'));
       }
       weatherRequest = controller;
       const url = new URL('https://api.open-meteo.com/v1/forecast');
@@ -294,14 +335,14 @@
         const current = data.current;
         if (!current || !Number.isFinite(current.temperature_2m)) throw new Error('Missing current weather');
         const [description, kind] = conditions[current.weather_code] || ['Condition unavailable', null];
-        paintTemperature(String(Math.round(current.temperature_2m)));
-        write($('weather-condition'), description);
+        paintTemperature(current.temperature_2m);
+        write($('weather-condition'), t(description));
         drawWeather(kind, current.is_day !== 0);
         weatherDue = Date.now() + 15 * minute;
       } catch {
         if (weatherRequest !== controller) return;
-        paintTemperature('—');
-        write($('weather-condition'), 'Weather unavailable');
+        paintTemperature(null);
+        write($('weather-condition'), t('Weather unavailable'));
         drawWeather(null);
         weatherDue = Date.now() + minute;
       } finally {
@@ -326,8 +367,8 @@
       if (dialog.open) return;
       resetLocationWork();
       addingClock = forClock;
-      write($('location-title'), forClock ? 'Add city clock' : 'Location');
-      $('location-close').setAttribute('aria-label', forClock ? 'Close city clock search' : 'Close location selector');
+      write($('location-title'), forClock ? t('Add city clock') : t('Location'));
+      $('location-close').setAttribute('aria-label', forClock ? t('Close city clock search') : t('Close location selector'));
       locate.hidden = forClock;
       query.value = '';
       results.replaceChildren();
@@ -406,12 +447,12 @@
       if (!current()) return;
       results.replaceChildren();
       locate.disabled = true;
-      write(status, 'Finding your location…');
+      write(status, t('Finding your location…'));
       const failure = (error) => {
         if (!current()) return;
         locate.disabled = false;
-        write(status, error?.code === 1 ? 'Location permission denied. Search for a city.' :
-          'Location unavailable. Search for a city.');
+        write(status, error?.code === 1 ? t('Location permission denied. Search for a city.') :
+          t('Location unavailable. Search for a city.'));
       };
       locateDevice(current, (next) => {
         locationMode('device');
@@ -427,12 +468,12 @@
       results.replaceChildren();
       const name = query.value.trim();
       if (name.length < 2) {
-        write(status, 'Enter at least two characters.');
+        write(status, t('Enter at least two characters.'));
         return;
       }
-      write(status, 'Searching…');
+      write(status, t('Searching…'));
       const url = new URL('https://geocoding-api.open-meteo.com/v1/search');
-      url.search = new URLSearchParams({ name, count: '8', language: 'en', format: 'json' });
+      url.search = new URLSearchParams({ name, count: '8', language, format: 'json' });
       const controller = new AbortController();
       locationRequest = controller;
       const current = () => version === locationVersion && dialog.open;
@@ -446,7 +487,7 @@
         for (const [index, item] of matches.entries()) {
           const label = baseLabels.some((value, i) => i !== index && value === baseLabels[index]) ?
             placeLabel([item.name, item.admin2, ...labels[index].slice(1)]) : baseLabels[index];
-          const button = html('button', '', addingClock ? `Add ${label}` : label);
+          const button = html('button', '', addingClock ? t('Add {city}', {city: label}) : label);
           button.type = 'button';
           button.addEventListener('click', async () => {
             if (!current()) return;
@@ -455,7 +496,7 @@
               const added = await editClocks(() => addClock(manual));
               if (!current()) return;
               if (added) closeLocation();
-              else write(status, `${label} is already in your city clocks.`);
+              else write(status, t('{city} is already in your city clocks.', {city: label}));
               return;
             }
             locationMode('manual');
@@ -468,9 +509,9 @@
           row.append(button);
           results.append(row);
         }
-        write(status, matches.length ? '' : 'No cities found.');
+        write(status, matches.length ? '' : t('No cities found.'));
       } catch {
-        if (current()) write(status, 'City search unavailable. Try again.');
+        if (current()) write(status, t('City search unavailable. Try again.'));
       } finally {
         if (locationRequest === controller) locationRequest = null;
       }
@@ -549,7 +590,7 @@
         Object.assign(sunTurn, { shown: null, route: null });
         marker.setAttribute('visibility', 'hidden');
         marker.removeAttribute('data-state');
-        write(caption, sun ? 'No complete solar cycle nearby' : '');
+        write(caption, sun ? t('No complete solar cycle nearby') : '');
         return;
       }
       const [start, end] = interval;
@@ -558,7 +599,7 @@
       const remaining = Math.ceil((end - ms) / minute);
       const hours = Math.floor(remaining / 60);
       const minutes = remaining % 60;
-      write(caption, night ? `${hours ? `${hours}h ` : ''}${minutes}m to sunrise` : '');
+      write(caption, night ? t('{duration} to sunrise', {duration: hours ? t('{hours}h {minutes}m', {hours, minutes}) : t('{minutes}m', {minutes})}) : '');
     }
 
     // A new place sends the sun or Moon along the arc to its spot, beside the globe's flight.
@@ -708,8 +749,8 @@
       else if (angle < 264) phase = 'Waning Gibbous';
       else if (angle < 276) phase = 'Last Quarter';
       else phase = 'Waning Crescent';
-      write($('moon-phase'), phase);
-      write($('moon-percent'), `${Math.round(100 * fraction)}%`);
+      write($('moon-phase'), t(phase));
+      write($('moon-percent'), percent.format(fraction));
 
       // The sun cursor's night glyph. Limb is a semicircle; the projected terminator has
       // horizontal radius r × |1 − 2f|.
@@ -926,12 +967,28 @@
       const zone = deviceZone();
       const local = parts(now, zone, { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long',
         ...timeOptions, timeZoneName: 'short' });
-      write($('day'), local.day);
-      write($('month'), local.month);
-      write($('weekday'), local.weekday);
+      if (language === 'en') {
+        write($('day'), local.day);
+        write($('month'), local.month);
+      } else {
+        const date = formatter(zone, {month: 'long', day: 'numeric'}, locale).formatToParts(now);
+        const day = $('day');
+        const month = $('month');
+        const headline = day.parentElement;
+        const value = date.map(part => part.value).join('');
+        if (headline.dataset.date !== value) {
+          headline.dataset.date = value;
+          headline.replaceChildren(...date.map(({type, value}) => {
+            const node = type === 'day' ? day : type === 'month' ? month : document.createTextNode(value);
+            if (type !== 'literal') write(node, value);
+            return node;
+          }));
+        }
+      }
+      write($('weekday'), formatter(zone, {weekday: 'long'}, locale).format(now));
       write($('year'), local.year);
-      paintTime($('local-time'), clockText(local));
-      write($('local-zone'), local.timeZoneName);
+      paintTime($('local-time'), language === 'en' ? clockText(local) : localizedTime(now, zone));
+      write($('local-zone'), language === 'en' ? local.timeZoneName : formatter(zone, { timeZoneName: 'short', hour: 'numeric' }, locale).formatToParts(now).find(part => part.type === 'timeZoneName').value);
       paintClocks(now);
       paintSun(now);
       paintMoon(now);
@@ -951,7 +1008,8 @@
     let clockStorageAvailable = true;
 
     function sameCity(first, second) {
-      return first.name === second.name &&
+      return (first.lat === second.lat && first.lon === second.lon) ||
+        first.name === second.name &&
         Math.abs(first.lat - second.lat) < 0.1 && Math.abs(first.lon - second.lon) < 0.1;
     }
 
@@ -969,10 +1027,10 @@
     function renderClocks() {
       clocks = cities.map((city, rosterIndex) => {
         const row = html('li');
-        const name = city.label || city.name;
-        const remove = html('button', '', 'Remove');
+        const name = city.label || placeName(city);
+        const remove = html('button', '', t('Remove'));
         remove.type = 'button';
-        remove.setAttribute('aria-label', `Remove ${name}`);
+        remove.setAttribute('aria-label', t('Remove {city}', {city: name}));
         remove.addEventListener('click', () => editClocks(() => {
           const index = clocks.findIndex((clock) => clock.row === row);
           const remaining = readClocks().filter((entry) => !sameCity(entry, city));
@@ -995,7 +1053,7 @@
         const zone = cityTime.timeZoneName;
         const [hours, minutes = '0'] = zone.slice(4).split(':');
         clock.offsetMinutes = (zone[3] === '-' ? -1 : 1) * (Number(hours) * 60 + Number(minutes));
-        paintTime(clock.clockTime, clockText(cityTime));
+        paintTime(clock.clockTime, language === 'en' ? clockText(cityTime) : localizedTime(now, clock.city.zone));
         write(clock.offset, zone.replace(/^GMT/, 'UTC'));
       }
       const compare = (a, b) => a.offsetMinutes - b.offsetMinutes || a.rosterIndex - b.rosterIndex;

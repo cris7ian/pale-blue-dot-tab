@@ -52,7 +52,7 @@ def mock_providers(context):
             payload = {'results': results}
         elif url.path == '/v1/forecast':
             zone = {'27.72': 'Asia/Kathmandu', '35.68': 'Asia/Tokyo'}.get(query['latitude'][0], 'Europe/Madrid')
-            payload = {'timezone': zone, 'current': {'temperature_2m': 19, 'weather_code': 0, 'is_day': 1}}
+            payload = {'timezone': zone, 'current': {'temperature_2m': 19.4, 'weather_code': 0, 'is_day': 1}}
         elif url.path == '/v1/satellites/25544/positions':
             payload = [dict(id=25544, units='kilometers', timestamp=int(stamp),
                             latitude=12, longitude=20 + i, altitude=420)
@@ -533,6 +533,83 @@ def geo_sun_regression(browser, errors):
     context.close()
 
 
+def temperature_preferences(page, peer=None):
+    reading = page.locator('#weather-temp')
+    unit = page.locator('#weather-unit')
+    picker = page.get_by_label('Temperature unit', exact=True)
+    expect(reading).to_have_text('19')
+    expect(unit).to_have_text('°C')
+    page.locator('#settings-open').click()
+    expect(picker).to_have_value('celsius')
+    picker.select_option('fahrenheit')
+    expect(reading).to_have_text('67')  # Convert 19.4 °C before rounding.
+    expect(unit).to_have_text('°F')
+    expect(unit).to_have_attribute('aria-label', 'degrees Fahrenheit')
+    if peer:
+        expect(peer.locator('#weather-unit')).to_have_text('°F')
+    page.reload()
+    expect(reading).to_have_text('67')
+    page.locator('#settings-open').click()
+    expect(picker).to_have_value('fahrenheit')
+    picker.select_option('celsius')
+    expect(reading).to_have_text('19')
+    expect(unit).to_have_text('°C')
+    expect(unit).to_have_attribute('aria-label', 'degrees Celsius')
+    page.get_by_role('button', name='Close settings').click()
+
+
+def language_preferences(browser, errors):
+    page = preview_page(browser, locale='ja-JP', viewport={'width': 320, 'height': 720})
+    collect_errors(page, errors)
+    assert page.goto(f'{BASE}globe.html').ok
+    expect(page.locator('html')).to_have_attribute('lang', 'ja')
+    page.locator('#settings-open').click()
+    expect(page.get_by_label('言語', exact=True)).to_have_value('system')
+    page.locator('#settings-close').click()
+    page.locator('#weather-place').click()
+    page.get_by_label('都市', exact=True).fill('Madrid')
+    with page.expect_request(lambda req: '/v1/search' in req.url and 'language=ja' in req.url):
+        page.get_by_role('button', name='検索', exact=True).click()
+    page.locator('#city-results button').first.click()
+    expect(page.locator('#weather-condition')).to_have_text('快晴')
+    page.locator('#settings-open').click()
+    expect(page.get_by_label('温度の単位')).to_have_value('celsius')
+    page.get_by_label('温度の単位').select_option('fahrenheit')
+    expect(page.locator('#weather-unit')).to_have_attribute('aria-label', '華氏度')
+    expect(page.locator('#weather-temp')).to_have_text('67')
+    page.locator('#settings-close').click()
+
+    locales = [
+        ('es', 'Configuración', 'Unidad de temperatura', 'Cielo despejado'),
+        ('de', 'Einstellungen', 'Temperatureinheit', 'Klarer Himmel'),
+        ('pt', 'Definições', 'Unidade de temperatura', 'Céu limpo'),
+        ('fr', 'Paramètres', 'Unité de température', 'Ciel dégagé'),
+        ('uk', 'Налаштування', 'Одиниця температури', 'Ясно'),
+        ('en', 'Settings', 'Temperature unit', 'Clear sky'),
+        ('ja', '設定', '温度の単位', '快晴'),
+    ]
+    for lang, settings, unit, weather in locales:
+        page.locator('#settings-open').click()
+        page.locator('#language').select_option(lang)
+        expect(page.locator('html')).to_have_attribute('lang', lang)
+        expect(page.get_by_role('button', name=settings, exact=True)).to_be_visible()
+        expect(page.locator('#weather-condition')).to_have_text(weather)
+        expect(page.locator('#weather-temp')).to_have_text('67')
+        expect(page.locator('#day')).not_to_be_empty()
+        assert page.evaluate('document.documentElement.scrollWidth === innerWidth'), lang
+        page.locator('#settings-open').click()
+        expect(page.get_by_label(unit, exact=True)).to_have_value('fahrenheit')
+        assert page.evaluate('document.documentElement.scrollWidth === innerWidth'), lang
+        page.locator('#settings-close').click()
+
+    page.locator('#settings-open').click()
+    page.locator('#language').select_option('en')
+    expect(page.locator('html')).to_have_attribute('lang', 'en')
+    page.reload()
+    expect(page.locator('html')).to_have_attribute('lang', 'en')
+    page.close()
+
+
 def remember_preferences(browser, errors):
     context = browser.new_context(timezone_id='Europe/Madrid',
         geolocation={'latitude': 41.3874, 'longitude': 2.1686, 'accuracy': 30})
@@ -563,6 +640,7 @@ def remember_preferences(browser, errors):
     expect(second.locator('html')).to_have_attribute('data-theme', 'tokyo-night')
     manual_weather(second)
     assert second.evaluate('localStorage.getItem("home-new-tab.device-home.v1")') is None
+    temperature_preferences(second, peer=page)
     second.reload()
     expect(second.locator('#place-name')).to_have_text('Madrid')
     context.close()
@@ -679,6 +757,7 @@ def extension_checks(chromium, browser_args, errors):
             check(page, 'grid')
             status(page)
             theme_behavior(page)
+            temperature_preferences(page)
             page.locator('#settings-open').click()
             page.locator('#settings summary').click()
             expect(page.get_by_role('link', name='Open-Meteo', exact=True)).to_be_visible()
@@ -688,6 +767,11 @@ def extension_checks(chromium, browser_args, errors):
             palette_persistence(second, peer=page)
             globe_focus(second)
             configurable_clocks(second, peer=page)
+            second.locator('#settings-open').click()
+            second.locator('#language').select_option('uk')
+            expect(second.locator('html')).to_have_attribute('lang', 'uk')
+            expect(second.get_by_role('button', name='Налаштування', exact=True)).to_be_visible()
+            expect(second.locator('#weather-condition')).to_have_text('Ясно')
 
 
 def main():
@@ -709,7 +793,8 @@ def main():
             geo_sun_regression(browser, errors)
             remember_preferences(browser, errors)
             city_clock_sort(browser)
-            print('Website: responsive layout, themes, globe, solar transitions, and clock reordering')
+            language_preferences(browser, errors)
+            print('Website: responsive layout, themes, globe, solar transitions, clocks, and seven interface languages')
             if args.proposals:
                 design_previews(browser, errors, args.screenshots)
                 print('Alternate design previews and leap-year grid passed')

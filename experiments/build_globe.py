@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import re
 
+import localization
 from city_clocks import city_clocks
 from local_weather import exploring_weather, local_weather
 from moon_sky import moon_sky
@@ -73,33 +74,67 @@ def number_effects(js):
       );
     }
 
-    function paintTemperature(value, loading = false) {
+    const temperatureUnitKey = 'home-new-tab.temperature-unit.v1';
+    const temperaturePicker = $('temperature-unit');
+    const weatherUnit = $('weather-unit');
+    let temperatureUnit = 'celsius';
+    // Keep the raw Celsius reading so unit changes need no new forecast.
+    let temperatureCelsius = null;
+
+    function paintTemperature(celsius, loading = false) {
+      temperatureCelsius = celsius;
+      const value = celsius === null ? '—' : String(Math.round(
+        temperatureUnit === 'fahrenheit' ? celsius * 9 / 5 + 32 : celsius,
+      ));
       const node = $('weather-temp');
       const changed = node.textContent !== value;
       write(node, value);
       node.hidden = loading;
       $('weather-loading').hidden = !loading;
-      $('weather-unit').hidden = loading;
-      if (changed && value !== '—') scanNumber(node);
+      weatherUnit.hidden = loading;
+      if (changed && celsius !== null) scanNumber(node);
     }
+
+    function setTemperatureUnit(unit) {
+      temperatureUnit = unit === 'fahrenheit' ? 'fahrenheit' : 'celsius';
+      temperaturePicker.value = temperatureUnit;
+      const fahrenheit = temperatureUnit === 'fahrenheit';
+      write(weatherUnit, fahrenheit ? '°F' : '°C');
+      weatherUnit.setAttribute('aria-label', fahrenheit ? 'degrees Fahrenheit' : 'degrees Celsius');
+      if (temperatureCelsius !== null) paintTemperature(temperatureCelsius);
+    }
+
+    let savedTemperatureUnit;
+    try { savedTemperatureUnit = localStorage.getItem(temperatureUnitKey); } catch { /* Use Celsius. */ }
+    setTemperatureUnit(savedTemperatureUnit);
+    temperaturePicker.addEventListener('change', () => {
+      setTemperatureUnit(temperaturePicker.value);
+      try { localStorage.setItem(temperatureUnitKey, temperatureUnit); } catch { /* Keep the in-tab preference. */ }
+    });
+    window.addEventListener('storage', (event) => {
+      if (event.key === temperatureUnitKey || event.key === null) setTemperatureUnit(event.newValue);
+    });
 
     async function refreshWeather(force = false) {''')
     js = change(js, '      const target = displayedPlace();', '''      const target = displayedPlace();
       if ($('weather-temp').textContent === '—') {
-        paintTemperature('—', true);
+        paintTemperature(null, true);
         write($('weather-condition'), 'Loading weather…');
       }''')
     js = change(js, "      write($('weather-temp'), '—');\n      weatherIcon.replaceChildren();",
-        "      paintTemperature('—');\n      weatherIcon.replaceChildren();")
-    js = change(js, "        write($('weather-temp'), '—');", "        paintTemperature('—');")
+        "      paintTemperature(null);\n      weatherIcon.replaceChildren();")
+    js = change(js, "        write($('weather-temp'), '—');", "        paintTemperature(null);")
     return change(js, "        write($('weather-temp'), String(Math.round(current.temperature_2m)));",
-        "        paintTemperature(String(Math.round(current.temperature_2m)));")
+        "        paintTemperature(current.temperature_2m);")
 
 
 GLOBE_MARKUP = '''<div id="globe-stage"><canvas id="globe" aria-label="Interactive Earth with time zones, day and night, and ISS position. Use arrow keys to rotate." tabindex="0"></canvas></div><div class="globe-controls"><div><button id="globe-home" type="button" aria-label="Center selected city" title="Center selected city"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4"/></svg></button><button id="globe-iss" type="button" aria-label="Center the International Space Station" title="Center the International Space Station">ISS</button></div><span id="iss-status"></span></div><svg hidden aria-hidden="true"><g id="map-pins"></g></svg>'''
 YEAR_MARKUP = '''<section class="year" id="year-progress" aria-labelledby="year-title"><div class="section-line"><h2 class="eyebrow" id="year-title">Year progress</h2><span class="year-number"></span></div><div class="year-content"><div class="year-readout"><span class="year-percent"></span><span class="year-count"></span></div><div class="year-days" aria-hidden="true"></div></div></section>'''
 SETTINGS_BUTTON = '''<button type="button" class="icon-button" id="settings-open" aria-label="Appearance and data sources" title="Appearance and data sources" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h14"/><path d="M9 4v4m6 2v4m-4 2v4" stroke-width="2"/></svg></button>'''
 SETTINGS = '''<dialog id="settings" aria-labelledby="settings-label"><div class="settings-title"><h2 id="settings-label">Settings</h2><button class="icon-button" type="button" id="settings-close" aria-label="Close settings">×</button></div><label for="appearance">Appearance</label><select id="appearance"><option value="atlas">Atlas</option><option value="orbital">Orbital</option><option value="grid">Grid</option></select><details><summary>Data sources</summary><p>Weather by <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>). Temperatures are rounded. City search uses <a href="https://www.geonames.org/" target="_blank" rel="noopener noreferrer">GeoNames</a> via Open-Meteo.</p><p>ISS positions by <a href="https://wheretheiss.at/" target="_blank" rel="noopener noreferrer">Where the ISS at?</a>. Boundaries by Natural Earth.</p></details></dialog>'''
+TEMPERATURE_SETTINGS = ('<label for="temperature-unit">Temperature unit</label><select id="temperature-unit">'
+                        '<option value="celsius">Celsius (°C)</option>'
+                        '<option value="fahrenheit">Fahrenheit (°F)</option></select>')
 CITY_CLOCK_SETTINGS = '''<section class="city-clock-settings" aria-labelledby="city-clocks-title">
   <h3 id="city-clocks-title">City clocks</h3>
   <p id="city-clocks-empty" hidden>No city clocks.</p>
@@ -210,10 +245,18 @@ def globe_page(styles, scripts, appearance):
     # The sun cursor's night glyph still draws the current phase from this path.
     solar = '<svg class="solar-art" viewBox="0 0 320 100" aria-hidden="true" fill="none">'
     source = change(source, solar, solar + '<defs><path id="moon-lit" d="M0 0"/></defs>')
-    source = change(source, 'Boundaries by Natural Earth.</p>', 'Boundaries by Natural Earth.</p><p>Lunar maria traced from the Moon mosaic by <a href="https://svs.gsfc.nasa.gov/5001/" target="_blank" rel="noopener noreferrer">NASA’s Scientific Visualization Studio</a>. Nearby place labels use a reduced <a href="https://www.geonames.org/" target="_blank" rel="noopener noreferrer">GeoNames</a> gazetteer (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>).</p>')
+    details = re.search(r'<details><summary>Data sources</summary>.*?</details>', source)[0]
+    source = change(source, details, '''<details><summary>Data sources</summary>
+  <p>Weather: <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>). <span>Temperatures are rounded.</span></p>
+  <p>City search: <a href="https://www.geonames.org/" target="_blank" rel="noopener noreferrer">GeoNames</a> / Open-Meteo</p>
+  <p>ISS positions: <a href="https://wheretheiss.at/" target="_blank" rel="noopener noreferrer">Where the ISS at?</a></p>
+  <p>Map boundaries: Natural Earth</p>
+  <p>Lunar maria traced from a Moon mosaic: <a href="https://svs.gsfc.nasa.gov/5001/" target="_blank" rel="noopener noreferrer">NASA Scientific Visualization Studio</a></p>
+  <p>Nearby place labels (reduced data): <a href="https://www.geonames.org/" target="_blank" rel="noopener noreferrer">GeoNames</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>)</p>
+</details>''')
     source = change(source, 'aria-label="Data sources" title="Data sources"', 'aria-label="Settings" title="Settings"')
     source = change(source, '<details><summary>Data sources</summary>', '<label for="theme">Theme</label><select id="theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option><optgroup label="Color themes"><option value="gruvbox">Gruvbox</option><option value="deep-ocean">Deep Ocean</option><option value="tokyo-night">Tokyo Night</option><option value="dracula">Dracula</option><option value="oxblood">Oxblood</option><option value="unit-01">Unit‑01</option></optgroup></select><details><summary>Data sources</summary>')
-    source = change(source, '<details><summary>Data sources</summary>', CITY_CLOCK_SETTINGS + '<details><summary>Data sources</summary>')
+    source = change(source, '<details><summary>Data sources</summary>', localization.settings() + TEMPERATURE_SETTINGS + CITY_CLOCK_SETTINGS + '<details><summary>Data sources</summary>')
     return source
 
 
@@ -262,6 +305,8 @@ def main():
     city_data = b64encode((HERE / 'cities5000.json.gz').read_bytes()).decode('ascii')
     assets['nearby.js'] = change(read(HERE / 'nearby.js'), '/* @CITY_GZIP@ */', city_data)
     assets['dashboard.js'] = number_effects(city_clocks(moon_sky(solar_cursor(exploring_weather(standalone_app))), change))
+    assets['dashboard.js'] = localization.dashboard(assets['dashboard.js'], change)
+    assets = {'localization.js': localization.script(), **assets}
     for previous in ('solar.js', 'year.js'):
         (EXT / previous).unlink(missing_ok=True)
     style = css()
@@ -286,6 +331,7 @@ def main():
     for layout in ('shoulders', 'meridian', 'inline'):
         (PREVIEW / f'globe-{layout}.html').write_text(web_clock_page(web_style, inline, layout, appearance=appearance) + footer, encoding='utf-8')
     (PREVIEW / 'globe.html').write_text(web_clock_page(web_style, inline, 'meridian', appearance=appearance) + footer, encoding='utf-8')
+    del assets['localization.js']
     del assets['nearby.js']
     assets['dashboard.js'] = standalone_app
     assets['year.js'] = read(HERE / 'year.js')

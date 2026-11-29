@@ -1,0 +1,126 @@
+# English source	ja	es	de	pt	fr	uk
+Settings	設定	Configuración	Einstellungen	Definições	Paramètres	Налаштування
+Close settings	設定を閉じる	Cerrar configuración	Einstellungen schließen	Fechar definições	Fermer les paramètres	Закрити налаштування
+Language	言語	Idioma	Sprache	Idioma	Langue	Мова
+Browser default	ブラウザーの言語	Idioma del navegador	Browsersprache	Idioma do navegador	Langue du navigateur	Мова браузера
+Theme	テーマ	Tema	Design	Tema	Thème	Тема
+System	システム設定	Sistema	System	Sistema	Système	Системна
+Light	ライト	Claro	Hell	Claro	Clair	Світла
+Dark	ダーク	Oscuro	Dunkel	Escuro	Sombre	Темна
+Color themes	カラーテーマ	Temas de color	Farbdesigns	Temas de cor	Thèmes de couleur	Колірні теми
+Temperature unit	温度の単位	Unidad de temperatura	Temperatureinheit	Unidade de temperatura	Unité de température	Одиниця температури
+Celsius (°C)	摂氏（°C）	Celsius (°C)	Celsius (°C)	Celsius (°C)	Celsius (°C)	Цельсій (°C)
+Fahrenheit (°F)	華氏（°F）	Fahrenheit (°F)	Fahrenheit (°F)	Fahrenheit (°F)	Fahrenheit (°F)	Фаренгейт (°F)
+degrees Celsius	摂氏度	grados Celsius	Grad Celsius	graus Celsius	degrés Celsius	градуси Цельсія
+degrees Fahrenheit	華氏度	grados Fahrenheit	Grad Fahrenheit	graus Fahrenheit	degrés Fahrenheit	градуси Фаренгейта
+City clocks	都市の時計	Relojes de ciudades	Städteuhren	Relógios de cidades	Horloges des villes	Годинники міст
+No city clocks.	都市の時計はありません。	No hay relojes de ciudades.	Keine Städteuhren vorhanden.	Não há relógios de cidades.	Aucune horloge de ville.	Немає годинників міст.
+Add city	都市を追加	Añadir ciudad	Stadt hinzufügen	Adicionar cidade	Ajouter une ville	Додати місто
+Add city clock	都市の時計を追加	Añadir reloj de ciudad	Städteuhr hinzufügen	Adicionar relógio de cidade	Ajouter une horloge de ville	Додати годинник міста
+Add {city}	{city}を追加	Añadir {city}	{city} hinzufügen	Adicionar {city}	Ajouter {city}	Додати {city}
+Remove	削除	Quitar	Entfernen	Remover	Supprimer	Видалити
+Remove {city}	{city}を削除	Quitar {city}	{city} entfernen	Remover {city}	Supprimer {city}	Видалити {city}
+{city} is already in your city clocks.	{city}の時計はすでにあります。	Ya tienes un reloj para {city}.	Für {city} gibt es bereits eine Uhr.	Já existe um relógio para {city}.	Une horloge existe déjà pour {city}.	Годинник для міста {city} вже є.
+Local date and time	現地の日付と時刻	Fecha y hora locales	Lokales Datum und Ortszeit	Data e hora locais	Date et heure locales	Місцеві дата й час
+Local time	現地時刻	Hora local	Ortszeit	Hora local	Heure locale	Місцевий час
+World time	世界時刻	Hora mundial	Weltzeit	Hora mundial	Heure mondiale	Світовий час
+Interactive Earth with time zones, day and night, and ISS position. Use arrow keys to rotate.	タイムゾーン、昼夜、国際宇宙ステーションの位置を表示する地球儀。矢印キーで回転できます。	Globo interactivo con husos horarios, día y noche y posición de la EEI. Usa las flechas para girarlo.	Interaktiver Globus mit Zeitzonen, Tag und Nacht und der Position der ISS. Mit den Pfeiltasten drehen.	Globo interativo com fusos horários, dia e noite e posição da EEI. Use as setas para rodar o globo.	Globe interactif avec fuseaux horaires, jour et nuit et position de l’ISS. Utilisez les flèches pour le faire tourner.	Інтерактивний глобус із часовими поясами, днем і ніччю та положенням МКС. Обертайте клавішами зі стрілками.
+Return to my location	現在地に戻る	Volver a mi ubicación	Zu meinem Standort zurückkehren	Voltar à minha localização	Revenir à ma position	Повернутися до мого місцезнаходження
+Center the International Space Station	国際宇宙ステーションを中央に表示	Centrar la Estación Espacial Internacional	Internationale Raumstation zentrieren	Centrar na Estação Espacial Internacional	Centrer sur la Station spatiale internationale	Центрувати на Міжнародній космічній станції
+Follow the International Space Station	国際宇宙ステーションを追跡	Seguir la Estación Espacial Internacional	Der Internationalen Raumstation folgen	Seguir a Estação Espacial Internacional	Suivre la Station spatiale internationale	Стежити за Міжнародною космічною станцією
+ISS	ISS	EEI	ISS	EEI	ISS	МКС
+ISS · retrying	ISS · 再試行中	EEI · reintentando	ISS · neuer Versuch	EEI · nova tentativa	ISS · nouvelle tentative	МКС · повторна спроба
+ISS · unavailable	ISS · 利用できません	EEI · no disponible	ISS · nicht verfügbar	EEI · indisponível	ISS · indisponible	МКС · дані недоступні
+ISS · connecting	ISS · 接続中	EEI · conectando	ISS · Verbindung wird aufgebaut	EEI · a ligar	ISS · connexion en cours	МКС · з’єднання
+Weather	天気	Tiempo	Wetter	Meteorologia	Météo	Погода
+Change weather location	天気を表示する場所を変更	Cambiar ubicación del tiempo	Wetterstandort ändern	Alterar a localização da meteorologia	Changer le lieu de la météo	Змінити місце прогнозу погоди
+Change weather location: {city}	天気を表示する場所を変更：{city}	Cambiar ubicación del tiempo: {city}	Wetterstandort ändern: {city}	Alterar a localização da meteorologia: {city}	Changer le lieu de la météo : {city}	Змінити місце прогнозу погоди: {city}
+Set weather location	天気を表示する場所を設定	Elegir ubicación del tiempo	Wetterstandort auswählen	Definir a localização da meteorologia	Choisir le lieu de la météo	Вибрати місце прогнозу погоди
+Set location	場所を設定	Elegir ubicación	Standort auswählen	Definir localização	Choisir un lieu	Вибрати місце
+Location not set	場所が設定されていません	Ubicación sin definir	Kein Standort ausgewählt	Localização não definida	Aucun lieu sélectionné	Місце не вибрано
+Loading weather…	天気を取得中…	Cargando el tiempo…	Wetterdaten werden geladen …	A carregar a meteorologia…	Chargement de la météo…	Завантаження прогнозу…
+Weather unavailable	天気を取得できません	El tiempo no está disponible	Wetterdaten nicht verfügbar	Meteorologia indisponível	Météo indisponible	Дані про погоду недоступні
+Condition unavailable	天気の詳細がありません	Estado del tiempo no disponible	Wetterlage nicht verfügbar	Estado do tempo indisponível	Conditions météo indisponibles	Стан погоди невідомий
+Sun	太陽	Sol	Sonne	Sol	Soleil	Сонце
+Sunrise	日の出	Amanecer	Sonnenaufgang	Nascer do sol	Lever du soleil	Схід сонця
+Sunset	日の入り	Atardecer	Sonnenuntergang	Pôr do sol	Coucher du soleil	Захід сонця
+No complete solar cycle nearby	前後に日の出と日の入りがそろう日がありません	No hay un ciclo solar completo en fechas cercanas	Kein vollständiger Tageszyklus in den nächsten Tagen	Sem ciclo solar completo em datas próximas	Pas de cycle solaire complet aux dates proches	Немає повного сонячного циклу в найближчі дні
+{duration} to sunrise	日の出まで{duration}	Faltan {duration} para el amanecer	Noch {duration} bis Sonnenaufgang	Faltam {duration} para o nascer do sol	Lever du soleil dans {duration}	До сходу сонця: {duration}
+{hours}h {minutes}m	{hours}時間{minutes}分	{hours} h {minutes} min	{hours} Std. {minutes} Min.	{hours} h {minutes} min	{hours} h {minutes} min	{hours} год {minutes} хв
+{minutes}m	{minutes}分	{minutes} min	{minutes} Min.	{minutes} min	{minutes} min	{minutes} хв
+Moon	月	Luna	Mond	Lua	Lune	Місяць
+illuminated	が明るい	de iluminación	beleuchtet	iluminada	éclairée	освітлено
+New Moon	新月	Luna nueva	Neumond	Lua nova	Nouvelle lune	Молодик
+Waxing Crescent	満ちていく三日月	Luna creciente	Zunehmende Sichel	Lua crescente	Premier croissant	Зростаючий серп
+First Quarter	上弦の月	Cuarto creciente	Erstes Viertel	Quarto crescente	Premier quartier	Перша чверть
+Waxing Gibbous	満ちていく月	Gibosa creciente	Zunehmender Mond	Lua gibosa crescente	Lune gibbeuse croissante	Зростаючий опуклий Місяць
+Full Moon	満月	Luna llena	Vollmond	Lua cheia	Pleine lune	Повня
+Waning Gibbous	欠けていく月	Gibosa menguante	Abnehmender Mond	Lua gibosa minguante	Lune gibbeuse décroissante	Спадний опуклий Місяць
+Last Quarter	下弦の月	Cuarto menguante	Letztes Viertel	Quarto minguante	Dernier quartier	Остання чверть
+Waning Crescent	欠けていく三日月	Luna menguante	Abnehmende Sichel	Lua minguante	Dernier croissant	Спадний серп
+Location	場所	Ubicación	Standort	Localização	Lieu	Місцезнаходження
+Close location selector	場所の選択を閉じる	Cerrar selector de ubicación	Standortauswahl schließen	Fechar seleção de localização	Fermer le choix du lieu	Закрити вибір місця
+Close city clock search	都市の検索を閉じる	Cerrar búsqueda de ciudades	Städtesuche schließen	Fechar pesquisa de cidades	Fermer la recherche de villes	Закрити пошук міста
+Your browser saves your last approximate location. Open-Meteo receives approximate coordinates for weather. Choose a city to remove the saved device location.	ブラウザーは最後に取得したおおよその位置を保存します。天気の取得には、おおよその座標をOpen-Meteoに送信します。都市を選択すると、保存された端末の位置が削除されます。	El navegador guarda tu última ubicación aproximada. Open-Meteo recibe las coordenadas aproximadas para consultar el tiempo. Elige una ciudad para borrar la ubicación guardada del dispositivo.	Dein Browser speichert deinen letzten ungefähren Standort. Open-Meteo erhält die ungefähren Koordinaten für die Wetterabfrage. Wähle eine Stadt, um den gespeicherten Gerätestandort zu löschen.	O navegador guarda a última localização aproximada. A Open-Meteo recebe as coordenadas aproximadas para obter dados meteorológicos. Escolha uma cidade para apagar a localização guardada do dispositivo.	Le navigateur enregistre votre dernière position approximative. Open-Meteo reçoit les coordonnées approximatives pour fournir la météo. Choisissez une ville pour effacer la position enregistrée de l’appareil.	Браузер зберігає ваше останнє приблизне місцезнаходження. Open-Meteo отримує приблизні координати для прогнозу погоди. Виберіть місто, щоб видалити збережене місцезнаходження пристрою.
+Use my location	現在地を使用	Usar mi ubicación	Meinen Standort verwenden	Usar a minha localização	Utiliser ma position	Використати моє місцезнаходження
+City	都市	Ciudad	Stadt	Cidade	Ville	Місто
+Search	検索	Buscar	Suchen	Pesquisar	Rechercher	Шукати
+Finding your location…	現在地を取得中…	Buscando tu ubicación…	Standort wird ermittelt …	A procurar a sua localização…	Recherche de votre position…	Визначення місцезнаходження…
+Location permission denied. Search for a city.	位置情報の利用が許可されていません。都市を検索してください。	Permiso de ubicación denegado. Busca una ciudad.	Standortzugriff verweigert. Suche nach einer Stadt.	Permissão de localização recusada. Pesquise uma cidade.	Accès à la position refusé. Recherchez une ville.	Доступ до місцезнаходження заборонено. Знайдіть місто.
+Location unavailable. Search for a city.	現在地を取得できません。都市を検索してください。	Ubicación no disponible. Busca una ciudad.	Standort nicht verfügbar. Suche nach einer Stadt.	Localização indisponível. Pesquise uma cidade.	Position indisponible. Recherchez une ville.	Не вдалося визначити місцезнаходження. Знайдіть місто.
+Enter at least two characters.	2文字以上入力してください。	Introduce al menos dos caracteres.	Gib mindestens zwei Zeichen ein.	Introduza pelo menos dois caracteres.	Saisissez au moins deux caractères.	Введіть щонайменше два символи.
+Searching…	検索中…	Buscando…	Suche läuft …	A pesquisar…	Recherche en cours…	Пошук…
+No cities found.	都市が見つかりませんでした。	No se encontraron ciudades.	Keine Städte gefunden.	Não foram encontradas cidades.	Aucune ville trouvée.	Міст не знайдено.
+City search permission denied.	都市検索が許可されていません。	Permiso de búsqueda de ciudades denegado.	Berechtigung für die Städtesuche verweigert.	Permissão de pesquisa de cidades recusada.	Autorisation de recherche de villes refusée.	Дозвіл на пошук міст не надано.
+City search unavailable. Try again.	都市を検索できません。もう一度お試しください。	La búsqueda de ciudades no está disponible. Inténtalo de nuevo.	Städtesuche nicht verfügbar. Versuche es erneut.	Pesquisa de cidades indisponível. Tente novamente.	Recherche de villes indisponible. Réessayez.	Пошук міст недоступний. Спробуйте ще раз.
+Current location	現在地	Ubicación actual	Aktueller Standort	Localização atual	Position actuelle	Поточне місцезнаходження
+Last known location	最後に取得した位置	Última ubicación conocida	Letzter bekannter Standort	Última localização conhecida	Dernière position connue	Останнє відоме місцезнаходження
+Approximate location	おおよその位置	Ubicación aproximada	Ungefährer Standort	Localização aproximada	Position approximative	Приблизне місцезнаходження
+Near {city}	{city}付近	Cerca de {city}	Nahe {city}	Perto de {city}	Près de {city}	Поблизу міста {city}
+Data sources	データ提供元	Fuentes de datos	Datenquellen	Fontes de dados	Sources de données	Джерела даних
+Weather:	天気：	Tiempo:	Wetter:	Meteorologia:	Météo :	Погода:
+Temperatures are rounded.	温度は四捨五入して表示します。	Las temperaturas se redondean.	Temperaturen werden gerundet.	As temperaturas são arredondadas.	Les températures sont arrondies.	Температури округлено.
+City search:	都市検索：	Búsqueda de ciudades:	Städtesuche:	Pesquisa de cidades:	Recherche de villes :	Пошук міст:
+ISS positions:	国際宇宙ステーションの位置：	Posición de la EEI:	ISS-Positionen:	Posição da EEI:	Positions de l’ISS :	Положення МКС:
+Map boundaries: Natural Earth	地図の境界線：Natural Earth	Límites cartográficos: Natural Earth	Kartengrenzen: Natural Earth	Fronteiras no mapa: Natural Earth	Frontières cartographiques : Natural Earth	Кордони на карті: Natural Earth
+Lunar maria traced from a Moon mosaic:	月の海の輪郭（モザイク画像から作成）：	Mares lunares trazados a partir de un mosaico de la Luna:	Mondmeere, nach einem Mondmosaik gezeichnet:	Mares lunares traçados a partir de um mosaico da Lua:	Mers lunaires tracées à partir d’une mosaïque de la Lune :	Місячні моря, відтворені за мозаїкою Місяця:
+Nearby place labels (reduced data):	周辺地名（簡略版データ）：	Nombres de lugares cercanos (datos simplificados):	Ortsnamen in der Nähe (reduzierte Daten):	Nomes de locais próximos (dados reduzidos):	Noms des lieux proches (données simplifiées) :	Назви місць поблизу (скорочені дані):
+Install extension	拡張機能をインストール	Instalar extensión	Erweiterung installieren	Instalar extensão	Installer l’extension	Установити розширення
+Pale Blue Dot Tab on GitHub	GitHubでPale Blue Dot Tabを表示	Pale Blue Dot Tab en GitHub	Pale Blue Dot Tab auf GitHub	Pale Blue Dot Tab no GitHub	Pale Blue Dot Tab sur GitHub	Pale Blue Dot Tab на GitHub
+Los Angeles	ロサンゼルス	Los Ángeles	Los Angeles	Los Angeles	Los Angeles	Лос-Анджелес
+New York	ニューヨーク	Nueva York	New York	Nova Iorque	New York	Нью-Йорк
+Caracas	カラカス	Caracas	Caracas	Caracas	Caracas	Каракас
+London	ロンドン	Londres	London	Londres	Londres	Лондон
+Madrid	マドリード	Madrid	Madrid	Madrid	Madrid	Мадрид
+Dubai	ドバイ	Dubái	Dubai	Dubai	Dubaï	Дубай
+Tokyo	東京	Tokio	Tokio	Tóquio	Tokyo	Токіо
+Sydney	シドニー	Sídney	Sydney	Sydney	Sydney	Сідней
+São Paulo	サンパウロ	São Paulo	São Paulo	São Paulo	São Paulo	Сан-Паулу
+Clear sky	快晴	Cielo despejado	Klarer Himmel	Céu limpo	Ciel dégagé	Ясно
+Mainly clear	おおむね晴れ	Mayormente despejado	Überwiegend klar	Maioritariamente limpo	Plutôt dégagé	Переважно ясно
+Partly cloudy	晴れ時々曇り	Parcialmente nublado	Teilweise bewölkt	Parcialmente nublado	Partiellement nuageux	Мінлива хмарність
+Overcast	曇り	Cubierto	Bedeckt	Encoberto	Couvert	Похмуро
+Fog	霧	Niebla	Nebel	Nevoeiro	Brouillard	Туман
+Depositing rime fog	着氷性の霧	Niebla con cencellada	Reifnebel	Nevoeiro com sincelo	Brouillard givrant	Туман з памороззю
+Light drizzle	弱い霧雨	Llovizna ligera	Leichter Nieselregen	Chuvisco fraco	Bruine légère	Слабка мряка
+Moderate drizzle	霧雨	Llovizna moderada	Mäßiger Nieselregen	Chuvisco moderado	Bruine modérée	Помірна мряка
+Dense drizzle	強い霧雨	Llovizna intensa	Starker Nieselregen	Chuvisco intenso	Bruine forte	Сильна мряка
+Light freezing drizzle	弱い着氷性の霧雨	Llovizna engelante ligera	Leichter gefrierender Nieselregen	Chuvisco gelado fraco	Bruine verglaçante légère	Слабка переохолоджена мряка
+Dense freezing drizzle	強い着氷性の霧雨	Llovizna engelante intensa	Starker gefrierender Nieselregen	Chuvisco gelado intenso	Bruine verglaçante forte	Сильна переохолоджена мряка
+Slight rain	弱い雨	Lluvia ligera	Leichter Regen	Chuva fraca	Pluie faible	Слабкий дощ
+Moderate rain	雨	Lluvia moderada	Mäßiger Regen	Chuva moderada	Pluie modérée	Помірний дощ
+Heavy rain	強い雨	Lluvia intensa	Starker Regen	Chuva forte	Pluie forte	Сильний дощ
+Light freezing rain	弱い着氷性の雨	Lluvia engelante ligera	Leichter gefrierender Regen	Chuva gelada fraca	Pluie verglaçante faible	Слабкий крижаний дощ
+Heavy freezing rain	強い着氷性の雨	Lluvia engelante intensa	Starker gefrierender Regen	Chuva gelada forte	Pluie verglaçante forte	Сильний крижаний дощ
+Slight snowfall	弱い雪	Nevada ligera	Leichter Schneefall	Queda de neve fraca	Faibles chutes de neige	Слабкий снігопад
+Moderate snowfall	雪	Nevada moderada	Mäßiger Schneefall	Queda de neve moderada	Chutes de neige modérées	Помірний снігопад
+Heavy snowfall	強い雪	Nevada intensa	Starker Schneefall	Queda de neve forte	Fortes chutes de neige	Сильний снігопад
+Snow grains	霧雪	Cinarra	Schneegriesel	Neve granulada	Neige en grains	Снігові зерна
+Slight rain showers	弱いにわか雨	Chubascos ligeros	Leichte Regenschauer	Aguaceiros fracos	Averses de pluie faibles	Слабка злива
+Moderate rain showers	にわか雨	Chubascos moderados	Mäßige Regenschauer	Aguaceiros moderados	Averses de pluie modérées	Помірна злива
+Violent rain showers	激しいにわか雨	Chubascos violentos	Heftige Regenschauer	Aguaceiros violentos	Averses de pluie violentes	Дуже сильна злива
+Slight snow showers	弱いにわか雪	Chubascos de nieve ligeros	Leichte Schneeschauer	Aguaceiros de neve fracos	Averses de neige faibles	Слабкі снігові заряди
+Heavy snow showers	強いにわか雪	Chubascos de nieve intensos	Starke Schneeschauer	Aguaceiros de neve fortes	Fortes averses de neige	Сильні снігові заряди
+Thunderstorm	雷雨	Tormenta eléctrica	Gewitter	Trovoada	Orage	Гроза
+Thunderstorm with slight hail	小さなひょうを伴う雷雨	Tormenta con granizo ligero	Gewitter mit leichtem Hagel	Trovoada com granizo fraco	Orage avec grêle légère	Гроза з дрібним градом
+Thunderstorm with heavy hail	激しいひょうを伴う雷雨	Tormenta con granizo intenso	Gewitter mit starkem Hagel	Trovoada com granizo forte	Orage avec forte grêle	Гроза з сильним градом

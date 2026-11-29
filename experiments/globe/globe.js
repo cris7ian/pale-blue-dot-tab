@@ -65,7 +65,8 @@
 
     canvas.setAttribute('aria-keyshortcuts', 'ArrowLeft ArrowRight ArrowUp ArrowDown Home');
     canvas.setAttribute('aria-description', 'World time zone boundaries and current night side. Drag or use the arrow keys to rotate. Home centers the selected city.');
-    issButton?.setAttribute('aria-label', 'Follow the International Space Station');
+    const t = window.HomeLanguage?.t || (message => message);
+    issButton?.setAttribute('aria-label', t('Follow the International Space Station'));
     issButton?.setAttribute('aria-pressed', 'false');
     if (status) issButton?.setAttribute('aria-describedby', status.id);
 
@@ -360,7 +361,7 @@
 
     function report() {
       const active = Boolean(liveIss());
-      const text = failed ? (active ? 'ISS · retrying' : 'ISS · unavailable') : (active ? '' : 'ISS · connecting');
+      const text = t(failed ? (active ? 'ISS · retrying' : 'ISS · unavailable') : (active ? '' : 'ISS · connecting'));
       if (status && status.textContent !== text) status.textContent = text;
       issButton?.setAttribute('aria-disabled', String(!active));
       if (!active) stopFollowing();

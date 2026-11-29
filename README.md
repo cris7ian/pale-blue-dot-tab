@@ -25,8 +25,8 @@ To install a build from GitHub instead, use the manual steps below.
 
 ### Manual install from GitHub
 
-1. Open the [release](https://github.com/cris7ian/pale-blue-dot-tab/releases/tag/v1.2.0) while signed in to GitHub.
-2. Download `pale-blue-dot-tab-v1.2.0.zip` and extract it to a folder you plan to keep.
+1. Open the [release](https://github.com/cris7ian/pale-blue-dot-tab/releases/tag/v1.3.0) while signed in to GitHub.
+2. Download `pale-blue-dot-tab-v1.3.0.zip` and extract it to a folder you plan to keep.
 3. Open `chrome://extensions`, enable **Developer mode**, and select **Load unpacked**.
 4. Select the extracted `extension` folder.
 5. Open a new tab and select **Keep it** if Chrome asks.
@@ -35,7 +35,13 @@ To update a manual installation, replace the files in the same folder and select
 
 Choose a city for its weather and solar times, or select **Use my location** to use your device location. Chrome may show a location permission warning during installation, but the extension does not read your location until you opt in. Weather, city search, and live ISS positions need an internet connection. No account or API key is needed to use the extension.
 
-Open **Settings → Theme** to choose System, Light, Dark, or one of six color palettes: Gruvbox, Deep Ocean, Tokyo Night, Dracula, Oxblood, and Unit‑01. The website and extension each save your theme and location in your browser. After you choose **Use my location**, the last approximate location is available even without a fresh reading. Choose a city to remove the saved device location. Settings do not sync between the website and extension.
+The dashboard supports English, 日本語, Español, Deutsch, Português, Français, and Українська. It follows your browser language by default. Use **Settings → Language** to override it.
+
+Open **Settings → Theme** to choose System, Light, Dark, or one of six color palettes: Gruvbox, Deep Ocean, Tokyo Night, Dracula, Oxblood, and Unit‑01. Open **Settings → Temperature unit** to switch from Celsius (the default) to Fahrenheit. The website and extension each save your language, theme, temperature unit, and location in your browser. After you choose **Use my location**, the last approximate location is available even without a fresh reading. Choose a city to remove the saved device location. Settings do not sync between the website and extension.
+
+## Install in Firefox
+
+The Firefox version supports desktop Firefox 142 or later. It uses separate Firefox prompts for city search and device location. Until the Mozilla listing is public, use the Firefox ZIP from the [GitHub release](https://github.com/cris7ian/pale-blue-dot-tab/releases/tag/v1.3.0) for a temporary installation: open `about:debugging#/runtime/this-firefox`, select **Load Temporary Add-on**, and choose the ZIP. Firefox removes temporary add-ons when it restarts.
 
 ## Develop
 
