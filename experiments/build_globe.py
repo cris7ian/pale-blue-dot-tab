@@ -234,7 +234,11 @@ def globe_page(styles, scripts, appearance):
     clocks = '        <div id="clocks" class="clock-grid" aria-label="City clocks"></div>'
     source = change(source, clocks, '')
     source = change(source, '  </main>', clocks + '\n  </main>')
-    source = change(source, '        <div class="section-line"><h2 class="eyebrow" id="atlas-title">World time</h2><span class="figure-index" aria-hidden="true">01</span></div>', '        <h2 id="atlas-title" class="sr-only">World time</h2>')
+    # The panels show their own data, so the section labels stay for screen readers only.
+    for panel, title, index, indent in (('atlas', 'World time', '01', ' ' * 8), ('weather', 'Weather', '02', ' ' * 10), ('moon', 'Moon', '04', ' ' * 10)):
+        source = change(source,
+            f'{indent}<div class="section-line"><h2 class="eyebrow" id="{panel}-title">{title}</h2><span class="figure-index" aria-hidden="true">{index}</span></div>',
+            f'{indent}<h2 id="{panel}-title" class="sr-only">{title}</h2>')
     # The Moon is drawn as a map on a canvas, like the globe (see moon_sky.py).
     moon = '<canvas class="lunar-art" id="moon-canvas" width="158" height="158" aria-hidden="true"></canvas>'
     source, count = re.subn(r'<svg class="lunar-art"[\s\S]*?</svg>', lambda _: moon, source)
