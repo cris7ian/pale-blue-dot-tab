@@ -25,8 +25,8 @@ To install a build from GitHub instead, use the manual steps below.
 
 ### Manual install from GitHub
 
-1. Open the [release](https://github.com/cris7ian/pale-blue-dot-tab/releases/tag/v1.3.0) while signed in to GitHub.
-2. Download `pale-blue-dot-tab-v1.3.0.zip` and extract it to a folder you plan to keep.
+1. Open the [release](https://github.com/cris7ian/pale-blue-dot-tab/releases/tag/v1.3.1) while signed in to GitHub.
+2. Download `pale-blue-dot-tab-v1.3.1.zip` and extract it to a folder you plan to keep.
 3. Open `chrome://extensions`, enable **Developer mode**, and select **Load unpacked**.
 4. Select the extracted `extension` folder.
 5. Open a new tab and select **Keep it** if Chrome asks.
@@ -41,7 +41,7 @@ Open **Settings → Theme** to choose System, Light, Dark, or one of six color p
 
 ## Install in Firefox
 
-The Firefox version supports desktop Firefox 142 or later. It uses separate Firefox prompts for city search and device location. Until the Mozilla listing is public, use the Firefox ZIP from the [GitHub release](https://github.com/cris7ian/pale-blue-dot-tab/releases/tag/v1.3.0) for a temporary installation: open `about:debugging#/runtime/this-firefox`, select **Load Temporary Add-on**, and choose the ZIP. Firefox removes temporary add-ons when it restarts.
+The Firefox version supports desktop Firefox 142 or later. It uses separate Firefox prompts for city search and device location. Until the Mozilla listing is public, use the Firefox ZIP from the [GitHub release](https://github.com/cris7ian/pale-blue-dot-tab/releases/tag/v1.3.1) for a temporary installation: open `about:debugging#/runtime/this-firefox`, select **Load Temporary Add-on**, and choose the ZIP. Firefox removes temporary add-ons when it restarts.
 
 ## Develop
 
